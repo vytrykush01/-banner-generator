@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Banner Studio — генератор банерів</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◆</span>
+      <span>Banner Studio</span>
+    </div>
+    <button class="ghost" id="keyBtn" type="button">🔑 API-ключ</button>
+  </header>
+
+  <main class="layout">
+    <!-- ===== Ліва колонка: налаштування ===== -->
+    <form class="panel" id="form" autocomplete="off">
+      <section class="card">
+        <h2><span class="num">1</span> Розмір банера</h2>
+        <div class="presets" id="presets"></div>
+        <div class="row">
+          <label class="field">
+            <span>Ширина, px</span>
+            <input type="number" id="width" min="64" max="8000" value="1200" required />
+          </label>
+          <button type="button" class="swap" id="swapBtn" title="Поміняти місцями">⇄</button>
+          <label class="field">
+            <span>Висота, px</span>
+            <input type="number" id="height" min="64" max="8000" value="628" required />
+          </label>
+        </div>
+        <p class="hint" id="ratioHint"></p>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">2</span> Зображення <small>(необов'язково)</small></h2>
+
+        <div class="upload-group">
+          <div class="upload-head">
+            <strong>Шаблон банера</strong>
+            <span class="muted">композицію й стиль буде взято з нього</span>
+          </div>
+          <label class="drop" data-target="template">
+            <input type="file" accept="image/*" id="templateInput" hidden />
+            <span>Перетягніть файл або <u>оберіть</u></span>
+          </label>
+          <div class="thumbs" id="templateThumbs"></div>
+        </div>
+
+        <div class="upload-group">
+          <div class="upload-head">
+            <strong>Елементи</strong>
+            <span class="muted">логотип, товар, люди: усе, що має бути на банері</span>
+          </div>
+          <label class="drop" data-target="elements">
+            <input type="file" accept="image/*" id="elementsInput" multiple hidden />
+            <span>Перетягніть файли або <u>оберіть</u></span>
+          </label>
+          <div class="thumbs" id="elementsThumbs"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">3</span> Опис</h2>
+        <label class="field">
+          <span>Як має виглядати банер</span>
+          <textarea id="desc" rows="3" placeholder="Напр.: рекламний банер кав'ярні, затишний мінімалістичний стиль, чашка кави на передньому плані"></textarea>
+        </label>
+        <label class="field">
+          <span>Фон</span>
+          <input type="text" id="bg" placeholder="Напр.: м'який бежевий градієнт із розмитими вогниками" />
+        </label>
+        <label class="field">
+          <span>Текст на банері</span>
+          <textarea id="text" rows="2" placeholder="Напр.: «Знижка −30%» великим шрифтом, нижче «Тільки до неділі»"></textarea>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" id="overlayToggle" />
+          <span>Накласти текст поверх точним шрифтом <span class="muted">(модель його не малюватиме)</span></span>
+        </label>
+        <div class="overlay-opts" id="overlayOpts" hidden>
+          <div class="row">
+            <label class="field">
+              <span>Положення</span>
+              <select id="ovPos">
+                <option value="top">Зверху</option>
+                <option value="center">По центру</option>
+                <option value="bottom" selected>Знизу</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Розмір, %</span>
+              <input type="number" id="ovSize" min="2" max="30" value="8" />
+            </label>
+            <label class="field color">
+              <span>Колір</span>
+              <input type="color" id="ovColor" value="#ffffff" />
+            </label>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="ovShadow" checked />
+            <span>Тінь під текстом</span>
+          </label>
+        </div>
+      </section>
+
+      <details class="card advanced">
+        <summary>Додатково</summary>
+        <label class="field">
+          <span>Модель</span>
+          <select id="model">
+            <option value="gemini-2.5-flash-image">Gemini 2.5 Flash Image (швидко, дешевше)</option>
+            <option value="gemini-3-pro-image-preview">Gemini 3 Pro Image (краще з текстом)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Інша модель (ID, за потреби)</span>
+          <input type="text" id="customModel" placeholder="залиште порожнім" />
+        </label>
+      </details>
+
+      <button class="primary" id="genBtn" type="submit">
+        <span class="btn-label">✨ Згенерувати банер</span>
+        <span class="spinner" hidden></span>
+      </button>
+    </form>
+
+    <!-- ===== Права колонка: результат ===== -->
+    <section class="stage">
+      <div class="preview" id="preview">
+        <div class="placeholder" id="placeholder">
+          <div class="ph-frame" id="phFrame"></div>
+          <p>Тут з'явиться ваш банер</p>
+        </div>
+        <canvas id="canvas" hidden></canvas>
+      </div>
+      <div class="actions" id="actions" hidden>
+        <span class="muted" id="sizeLabel"></span>
+        <div class="spacer"></div>
+        <button class="ghost" id="regenBtn" type="button">↻ Ще варіант</button>
+        <button class="primary small" id="downloadBtn" type="button">⬇ Завантажити PNG</button>
+      </div>
+      <p class="model-note" id="modelNote" hidden></p>
+      <div class="error" id="error" hidden></div>
+
+      <div class="history-wrap" id="historyWrap" hidden>
+        <h3>Історія</h3>
+        <div class="history" id="history"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Вікно для ключа ===== -->
+  <dialog id="keyDialog">
+    <form method="dialog" class="dialog-body">
+      <h2>API-ключ Gemini</h2>
+      <p class="muted">
+        Ключ зберігається тільки у вашому браузері й надсилається напряму в Google.
+        Отримати ключ можна на
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.
+      </p>
+      <input type="password" id="keyInput" placeholder="AIza..." />
+      <div class="dialog-actions">
+        <button class="ghost" value="clear" id="keyClear" type="button">Видалити</button>
+        <div class="spacer"></div>
+        <button class="ghost" value="cancel">Скасувати</button>
+        <button class="primary small" value="save" id="keySave">Зберегти</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
