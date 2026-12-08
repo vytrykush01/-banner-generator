@@ -1,5 +1,7 @@
 # Banner Studio
 
+🌐 **Сайт:** https://vytrykush01.github.io/-banner-generator/
+
 Генератор рекламних банерів на базі Gemini (генерація зображень). Сайт статичний, працює на GitHub Pages.
 
 ## Можливості
